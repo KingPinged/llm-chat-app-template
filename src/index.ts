@@ -13,10 +13,6 @@ import { Env, ChatMessage } from "./types";
 // https://developers.cloudflare.com/workers-ai/models/
 const MODEL_ID = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-// Default system prompt
-const SYSTEM_PROMPT =
-  "You are a helpful, friendly assistant. Provide concise and accurate responses.";
-
 export default {
   /**
    * Main request handler for the Worker
@@ -61,11 +57,6 @@ async function handleChatRequest(
     const { messages = [] } = (await request.json()) as {
       messages: ChatMessage[];
     };
-
-    // Add system prompt if not present
-    if (!messages.some((msg) => msg.role === "system")) {
-      messages.unshift({ role: "system", content: SYSTEM_PROMPT });
-    }
 
     const response = await env.AI.run(
       MODEL_ID,
